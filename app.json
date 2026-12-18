@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "TravisUnfiltered Portfolio",
+    "slug": "travisunfiltered-portfolio",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.travisunfiltered.portfolio"
+    },
+    "android": {
+      "package": "com.travisunfiltered.portfolio"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow TravisUnfiltered Portfolio to access photos and videos for the Creator Vault."
+        }
+      ],
+      "expo-font"
+    ]
+  }
+}

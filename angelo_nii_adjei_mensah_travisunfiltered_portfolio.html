@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ink: '#0F172A',
+                        obsidian: '#0B1120',
+                        slateMuted: '#475569',
+                        alabaster: '#F8FAFC',
+                        hairline: '#E2E8F0',
+                        crimson: '#DC2626',
+                        royal: {
+                            DEFAULT: '#1E40AF',
+                            hover: '#1D4ED8',
+                            tint: '#EFF6FF'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Editorial Motion & Architectural Styling -->
+    <style>
+        :root {
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Scroll Progress Bar */
+        #scroll-progress {
+            transform-origin: 0% 50%;
+            transform: scaleX(0);
+            transition: transform 0.08s linear;
+        }
+
+        /* Staggered Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.85s var(--ease-out-expo), transform 0.85s var(--ease-out-expo);
+            will-change: opacity, transform;
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hero Stagger on Load */
+        .hero-animate {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: heroFadeUp 0.9s var(--ease-out-expo) forwards;
+        }
+        .hero-delay-1 { animation-delay: 0.08s; }
+        .hero-delay-2 { animation-delay: 0.18s; }
+        .hero-delay-3 { animation-delay: 0.28s; }
+        .hero-delay-4 { animation-delay: 0.38s; }
+
+        @keyframes heroFadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Elevated Architectural Card Micro-interactions */
+        .editorial-card {
+            transition: transform 0.45s var(--ease-out-expo), box-shadow 0.45s var(--ease-out-expo), border-color 0.3s ease;
+        }
+        .editorial-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
+            border-color: #CBD5E1;
+        }
+        .editorial-card .card-media-inner {
+            transition: transform 0.65s var(--ease-out-expo);
+        }
+        .editorial-card:hover .card-media-inner {
+            transform: scale(1.03);
+        }
+        .editorial-card .card-arrow {
+            transition: transform 0.35s var(--ease-out-expo);
+        }
+        .editorial-card:hover .card-arrow {
+            transform: translate(3px, -3px);
+        }
+
+        /* Animated Filter Pill */
+        #filter-indicator {
+            transition: transform 0.4s var(--ease-out-expo), width 0.4s var(--ease-out-expo);
+        }
+
+        /* Project Grid Transition */
+        .project-card-enter {
+            animation: cardPop 0.55s var(--ease-out-expo) forwards;
+        }
+        @keyframes cardPop {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Modal Smooth Backdrop & Scale */
+        #project-modal {
+            transition: opacity 0.3s ease;
+        }
+        #project-modal.modal-open #project-modal-panel {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+        #project-modal-panel {
+            transform: scale(0.97) translateY(12px);
+            opacity: 0;
+            transition: transform 0.4s var(--ease-out-expo), opacity 0.3s ease;
+        }
+
+        /* Secret Gesture Canvas Overlay (Pointer-events none until long-press activated) */
+        #gesture-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            pointer-events: none;
+        }
+
+        /* High-Contrast Obsidian Studio Plaque for White/Red Transparent Logo */
+        .brand-logo-plaque {
+            background-color: #0F172A;
+            border: 1px solid rgba(15, 23, 42, 0.95);
+            box-shadow: 0 4px 14px -3px rgba(15, 23, 42, 0.25);
+            transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s var(--ease-out-expo), border-color 0.3s ease;
+        }
+        .group:hover .brand-logo-plaque {
+            border-color: #DC2626;
+            box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.35);
+        }
+    </style>
+</head>
+<body class="bg-white text-ink font-sans antialiased selection:bg-royal selection:text-white overflow-x-hidden">
+
+    <!-- Subtle Gesture Trail Canvas (Only renders stroke after 380ms hold-and-draw) -->
+    <canvas id="gesture-canvas"></canvas>
+
+    <!-- Sticky Frosted White Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md border-b border-hairline">
+        <!-- Scroll Progress Hairline -->
+        <div id="scroll-progress" class="h-[2px] w-full bg-royal"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Official TravisUnfiltered Logo Plaque & Studio Wordmark -->
+                <a href="#home" id="brand-wordmark" class="flex items-center gap-3.5 group select-none">
+                    <div class="brand-logo-plaque px-3.5 py-2 sm:px-4 sm:py-2 rounded-xl inline-flex items-center justify-center shrink-0">
+                        <img src="assets/travisunfiltered-logo.png"
+                             alt="TravisUnfiltered — Talk • Media • Unfiltered"
+                             class="block h-9 sm:h-11 w-auto max-w-none object-contain">
+                    </div>
+                    <div class="hidden sm:flex flex-col border-l border-hairline pl-3.5">
+                        <span class="font-display font-bold text-sm tracking-tight text-ink leading-none">Angelo Nii Adjei Mensah</span>
+                        <span class="font-mono text-[10px] text-slateMuted tracking-widest uppercase mt-1.5">Software &bull; Design &bull; Media</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#expertise" class="text-sm font-medium text-slateMuted hover:text-ink transition-colors">Expertise</a>
+                    <a href="#work" class="text-sm font-medium text-slateMuted hover:text-ink transition-colors">Works &amp; Gallery</a>
+                    <a href="#about" class="text-sm font-medium text-slateMuted hover:text-ink transition-colors">About</a>
+                    <a href="#travis-unfiltered" class="text-sm font-medium text-slateMuted hover:text-ink transition-colors">TravisUnfiltered</a>
+                    <a href="#contact" class="text-sm font-medium text-slateMuted hover:text-ink transition-colors">Contact</a>
+                </nav>
+
+                <!-- Primary CTA & Mobile Trigger -->
+                <div class="flex items-center gap-3">
+                    <a href="#contact" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-royal hover:bg-royal-hover text-white text-sm font-semibold transition-all shadow-sm">
+                        <span>Start a Project</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+
+                    <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-lg bg-alabaster text-ink border border-hairline hover:bg-slate-100 transition-colors">
+                        <i id="mobile-menu-icon" class="fa-solid fa-bars text-base"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-hairline px-4 pt-3 pb-6 space-y-1.5">
+            <a href="#expertise" class="mobile-nav-link block px-4 py-3 rounded-lg text-sm font-medium text-ink hover:bg-alabaster">Expertise</a>
+            <a href="#work" class="mobile-nav-link block px-4 py-3 rounded-lg text-sm font-medium text-ink hover:bg-alabaster">Selected Works &amp; Gallery</a>
+            <a href="#about" class="mobile-nav-link block px-4 py-3 rounded-lg text-sm font-medium text-ink hover:bg-alabaster">About &amp; Ventures</a>
+            <a href="#travis-unfiltered" class="mobile-nav-link block px-4 py-3 rounded-lg text-sm font-medium text-ink hover:bg-alabaster">TravisUnfiltered</a>
+            <a href="#contact" class="mobile-nav-link block px-4 py-3 rounded-lg text-sm font-semibold bg-royal text-white text-center mt-2">Start a Project</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- HERO SECTION WITH FULL-BLEED VIDEO BACKGROUND & ARCHITECTURAL WHITE SCRIM -->
+        <section id="home" class="relative min-h-[88vh] flex items-center border-b border-hairline overflow-hidden bg-white">
+            
+            <!-- Video & Fallback Canvas Layer -->
+            <div class="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden">
+                <!-- Procedural Architectural Grid Canvas Fallback (Always renders cleanly behind video) -->
+                <canvas id="hero-fallback-canvas" class="absolute inset-0 w-full h-full object-cover opacity-50"></canvas>
+
+                <!-- Full-bleed Hero Background Photo (100%) -->
+                <img src="assets/hero-bg.jpg" alt="" class="absolute inset-0 w-full h-full object-cover">
+
+                <!-- Looping HD Studio Video centered across ~68% (symmetrically spanning ~60%+ of left & right sides) -->
+                <video id="hero-bg-video"
+                    class="absolute inset-y-0 left-[16%] w-[68%] h-full object-cover transition-opacity duration-700"
+                    style="-webkit-mask-image: linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%); mask-image: linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%);"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    poster="assets/hero-bg.jpg">
+                    <source src="assets/hero-reel.mp4" type="video/mp4">
+                    <source src="https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-working-on-a-computer-4769-large.mp4" type="video/mp4">
+                </video>
+
+                <!-- Clean Translucent White Architectural Veil for Crisp Legibility -->
+                <div id="hero-scrim" class="absolute inset-0 transition-opacity duration-500" style="background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.93) 65%, rgba(255, 255, 255, 0.98) 100%);"></div>
+            </div>
+
+            <!-- Hero Foreground Content -->
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 w-full">
+                <div class="max-w-4xl">
+                    <!-- Availability Status Pill -->
+                    <div class="hero-animate hero-delay-1 inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/95 border border-hairline shadow-2xs mb-7">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-crimson opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-crimson"></span>
+                        </span>
+                        <span class="font-mono text-[11px] font-medium tracking-wider uppercase text-ink">Available for Client Commissions &bull; Accra, GH</span>
+                    </div>
+
+                    <!-- Primary Editorial Headline -->
+                    <h1 class="hero-animate hero-delay-2 font-display text-4xl sm:text-6xl lg:text-[64px] font-extrabold tracking-tight text-ink leading-[1.06]">
+                        Angelo Nii Adjei Mensah
+                        <span class="block text-slateMuted font-bold text-2xl sm:text-3xl lg:text-4xl mt-3 tracking-tight">
+                            Software Developer, Brand Designer &amp; Visual Creator
+                        </span>
+                    </h1>
+
+                    <!-- Executive Positioning Summary -->
+                    <p class="hero-animate hero-delay-3 text-slateMuted text-base sm:text-lg lg:text-xl max-w-2xl leading-relaxed mt-6">
+                        Founder of <strong class="text-ink font-semibold">TravisUnfiltered</strong> (<span class="font-mono text-xs uppercase tracking-wider text-ink">Talk &bull; Media &bull; Unfiltered</span>). Architecting dependable iOS, Android, and web applications alongside distinct corporate identities, commercial mobile videography, and entertainment storytelling.
+                    </p>
+
+                    <!-- Primary & Secondary CTAs -->
+                    <div class="hero-animate hero-delay-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mt-9">
+                        <a href="#work" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-royal hover:bg-royal-hover text-white font-semibold text-sm sm:text-base transition-all shadow-sm hover:shadow-md">
+                            <span>View Works &amp; Gallery</span>
+                            <i class="fa-solid fa-arrow-down text-xs"></i>
+                        </a>
+                        <a href="#contact" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-white hover:bg-alabaster text-ink font-semibold text-sm sm:text-base border border-hairline transition-all">
+                            <i class="fa-regular fa-calendar text-royal"></i>
+                            <span>Book a Consultation</span>
+                        </a>
+                    </div>
+
+                    <!-- Crisp Architectural Credential Strip -->
+                    <div class="hero-animate hero-delay-4 grid grid-cols-2 sm:grid-cols-4 gap-6 pt-10 mt-12 border-t border-hairline">
+                        <div>
+                            <div class="font-mono text-[11px] font-medium uppercase tracking-wider text-slateMuted">01 / Engineering</div>
+                            <div class="font-display font-bold text-sm sm:text-base text-ink mt-1">Swift, Flutter &amp; React Native</div>
+                        </div>
+                        <div>
+                            <div class="font-mono text-[11px] font-medium uppercase tracking-wider text-slateMuted">02 / Brand &amp; UI</div>
+                            <div class="font-display font-bold text-sm sm:text-base text-ink mt-1">Figma, Photoshop &amp; Blender</div>
+                        </div>
+                        <div>
+                            <div class="font-mono text-[11px] font-medium uppercase tracking-wider text-slateMuted">03 / Production</div>
+                            <div class="font-display font-bold text-sm sm:text-base text-ink mt-1">4K Mobile Video &amp; Studio</div>
+                        </div>
+                        <div>
+                            <div class="font-mono text-[11px] font-medium uppercase tracking-wider text-slateMuted">04 / Media &amp; Studio</div>
+                            <div class="font-display font-bold text-sm sm:text-base text-ink mt-1">TravisUnfiltered Media</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subtle Video Ambient Controls Badge (Bottom Right) -->
+            <div class="absolute bottom-5 right-4 sm:right-8 z-20 flex items-center gap-2">
+                <button id="video-peek-btn" type="button" title="Toggle Scrim Opacity" class="px-3 py-1.5 rounded-lg bg-white/90 hover:bg-white text-slateMuted hover:text-ink border border-hairline text-xs font-medium backdrop-blur-sm transition-colors flex items-center gap-1.5 shadow-2xs">
+                    <i class="fa-regular fa-eye text-royal"></i>
+                    <span id="video-peek-label">Clear Backdrop</span>
+                </button>
+                <button id="video-toggle-btn" type="button" aria-label="Pause or play background video" class="px-3 py-1.5 rounded-lg bg-white/90 hover:bg-white text-slateMuted hover:text-ink border border-hairline text-xs font-medium backdrop-blur-sm transition-colors flex items-center gap-1.5 shadow-2xs">
+                    <i id="video-toggle-icon" class="fa-solid fa-pause text-royal"></i>
+                    <span id="video-toggle-label">Live Studio Reel</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- FOUR CORE PILLARS / EXPERTISE SECTION -->
+        <section id="expertise" class="py-20 sm:py-28 bg-alabaster border-b border-hairline">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal max-w-3xl mb-14">
+                    <span class="text-xs font-bold uppercase tracking-widest text-royal">Core Capabilities</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-ink mt-2 tracking-tight">Four Integrated Disciplines</h2>
+                    <p class="text-slateMuted text-base sm:text-lg mt-3 leading-relaxed">
+                        Bridging software engineering, corporate visual identity, and commercial media production so clients work with one accountable creative partner from concept to launch.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+                    
+                    <!-- Pillar 1: Mobile & Web Engineering -->
+                    <div class="reveal editorial-card rounded-2xl bg-white border border-hairline p-7 sm:p-8 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="w-12 h-12 rounded-xl bg-royal-tint text-royal flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-code"></i>
+                                </div>
+                                <span class="text-xs font-semibold text-slateMuted tracking-wider uppercase">01 / Engineering</span>
+                            </div>
+                            <h3 class="font-display text-xl sm:text-2xl font-bold text-ink">Mobile &amp; Web Engineering</h3>
+                            <p class="text-slateMuted text-sm sm:text-base mt-3 leading-relaxed">
+                                Full-lifecycle development of native iOS applications, cross-platform mobile apps, and responsive web platforms grounded in computer science fundamentals at Central University.
+                            </p>
+                            <ul class="mt-5 space-y-2.5 text-sm text-ink">
+                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-royal text-xs"></i> iOS &amp; Android Apps (Swift, Flutter, React Native)</li>
+                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-royal text-xs"></i> Real-time Cloud Backends, Auth &amp; Booking Systems</li>
+                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-royal text-xs"></i> Algorithmic Problem Solving in Python &amp; C++</li>
+                            </ul>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-7 pt-5 border-t border-hairline">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">Swift</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">Flutter</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">React Native</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">TypeScript</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">Firebase</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">Python</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">C++</span>
+                        </div>
+                    </div>
+
+                    <!-- Pillar 2: UI/UX & Brand Identity -->
+                    <div class="reveal editorial-card rounded-2xl bg-white border border-hairline p-7 sm:p-8 flex flex-col justify-between" style="transition-delay: 80ms;">
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="w-12 h-12 rounded-xl bg-royal-tint text-royal flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-compass-drafting"></i>
+                                </div>
+                                <span class="text-xs font-semibold text-slateMuted tracking-wider uppercase">02 / Brand &amp; UI</span>
+                            </div>
+                            <h3 class="font-display text-xl sm:text-2xl font-bold text-ink">UI/UX &amp; Brand Identity</h3>
+                            <p class="text-slateMuted text-sm sm:text-base mt-3 leading-relaxed">
+                                Disciplined corporate brand architecture, flat 2D geometric vector logos, interactive product interfaces, and custom 3D visual assets built for immediate market credibility.
+                            </p>
+                            <ul class="mt-5 space-y-2.5 text-sm text-ink">
+                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-royal text-xs"></i> Flat 2D Vector Logos &amp; Corporate Brand Guidelines</li>
+                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-royal text-xs"></i> High-Conversion Mobile &amp; Web UI Systems in Figma</li>
+                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-royal text-xs"></i> Commercial Print Layouts &amp; Blender 3D Asset Modeling</li>
+                            </ul>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-7 pt-5 border-t border-hairline">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">Figma</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">Adobe Photoshop 2025</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">Blender 3D</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">Canva</span>
+                        </div>
+                    </div>
+
+                    <!-- Pillar 3: Mobile Videography & Photography -->
+                    <div class="reveal editorial-card rounded-2xl bg-white border border-hairline p-7 sm:p-8 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="w-12 h-12 rounded-xl bg-royal-tint text-royal flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-video"></i>
+                                </div>
+                                <span class="text-xs font-semibold text-slateMuted tracking-wider uppercase">03 / Production</span>
+                            </div>
+                            <h3 class="font-display text-xl sm:text-2xl font-bold text-ink">Mobile Videography &amp; Photography</h3>
+                            <p class="text-slateMuted text-sm sm:text-base mt-3 leading-relaxed">
+                                Natural camera-shot realism paired with sharp editorial pacing in CapCut—producing commercial reels, executive portraits, event recaps, and campus street media.
+                            </p>
+                            <ul class="mt-5 space-y-2.5 text-sm text-ink">
+                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-royal text-xs"></i> Commercial Brand Reels &amp; Product Videography</li>
+                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-royal text-xs"></i> Studio Portraits, Commercial &amp; Event Photography</li>
+                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-royal text-xs"></i> Precision CapCut Editorial Pacing, Audio &amp; Color</li>
+                            </ul>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-7 pt-5 border-t border-hairline">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">CapCut Editorial</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">Commercial Shoots</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">Studio Lighting</span>
+                        </div>
+                    </div>
+
+                    <!-- Pillar 4: Entertainment Blogging & Culture Media -->
+                    <div class="reveal editorial-card rounded-2xl bg-white border border-hairline p-7 sm:p-8 flex flex-col justify-between" style="transition-delay: 80ms;">
+                        <div>
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="w-12 h-12 rounded-xl bg-royal-tint text-royal flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-microphone-lines"></i>
+                                </div>
+                                <span class="text-xs font-semibold text-slateMuted tracking-wider uppercase">04 / Entertainment &amp; Media</span>
+                            </div>
+                            <h3 class="font-display text-xl sm:text-2xl font-bold text-ink">Entertainment Blogging &amp; Culture</h3>
+                            <p class="text-slateMuted text-sm sm:text-base mt-3 leading-relaxed">
+                                Producing high-engagement entertainment commentary, pop-culture breakdowns, celebrity news, and campus street interviews through <span class="font-semibold text-ink">TravisUnfiltered</span>.
+                            </p>
+                            <ul class="mt-5 space-y-2.5 text-sm text-ink">
+                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-royal text-xs"></i> Entertainment News, Celebrity Updates &amp; Pop-Culture Commentary</li>
+                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-royal text-xs"></i> Campus Street Interviews, Lifestyle &amp; Viral Storytelling</li>
+                                <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-royal text-xs"></i> Brand Sponsorships, Event Coverage &amp; Digital Campaigns</li>
+                            </ul>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-7 pt-5 border-t border-hairline">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">TravisUnfiltered</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">@travisunfiltered2</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">Entertainment Media</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SELECTED WORKS & MEDIA GALLERY SECTION (IMAGES & VIDEOS) -->
+        <section id="work" class="py-20 sm:py-28 bg-white border-b border-hairline">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-royal">Portfolio &amp; Media Vault</span>
+                        <h2 class="font-display text-3xl sm:text-4xl font-bold text-ink mt-2 tracking-tight">Selected Works &amp; Media Gallery</h2>
+                        <p class="text-slateMuted text-base mt-2 max-w-xl">
+                            Explore software builds, corporate identity systems, photography, and commercial/entertainment video reels. Click any card to view full media or case study details.
+                        </p>
+                    </div>
+
+                    <!-- Filter Bar with Smooth Sliding Pill -->
+                    <div class="relative inline-flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-alabaster border border-hairline" id="filter-bar">
+                        <div id="filter-indicator" class="hidden sm:block absolute top-1.5 left-1.5 h-[calc(100%-12px)] rounded-lg bg-ink shadow-xs pointer-events-none"></div>
+                        <button data-filter="all" class="filter-btn relative z-10 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white transition-colors">
+                            All Works
+                        </button>
+                        <button data-filter="Software & Apps" class="filter-btn relative z-10 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slateMuted hover:text-ink transition-colors">
+                            Software &amp; Apps
+                        </button>
+                        <button data-filter="Design & Branding" class="filter-btn relative z-10 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slateMuted hover:text-ink transition-colors">
+                            Design &amp; Branding
+                        </button>
+                        <button data-filter="Images & Photography" class="filter-btn relative z-10 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slateMuted hover:text-ink transition-colors">
+                            Images &amp; Photography
+                        </button>
+                        <button data-filter="Videos & Reels" class="filter-btn relative z-10 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slateMuted hover:text-ink transition-colors">
+                            Videos &amp; Reels
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Projects & Media Grid -->
+                <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                    <!-- Injected via JS from IndexedDB/localStorage + Default Works -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT & CREDENTIALS EXECUTIVE PROFILE -->
+        <section id="about" class="py-20 sm:py-28 bg-alabaster border-b border-hairline">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+                    
+                    <!-- Left Column: Executive Biography -->
+                    <div class="reveal lg:col-span-7 space-y-6">
+                        <span class="text-xs font-bold uppercase tracking-widest text-royal">About &amp; Credentials</span>
+                        <h2 class="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight leading-tight">
+                            Engineering Rigor Meets Commercial Visual Storytelling.
+                        </h2>
+                        <p class="text-slateMuted text-base sm:text-lg leading-relaxed">
+                            I am <strong class="text-ink font-semibold">Angelo Nii Adjei Mensah</strong>, founder of <strong class="text-ink font-semibold">TravisUnfiltered</strong>, a BSc Information Technology student at <strong class="text-ink font-semibold">Central University (Miotso, Accra)</strong>, multi-platform software developer, brand designer, and entertainment media creator.
+                        </p>
+                        <p class="text-slateMuted text-base leading-relaxed">
+                            Through <strong class="text-ink font-semibold">TravisUnfiltered</strong>, I lead end-to-end digital delivery—combining typed application engineering, distinctive corporate identities, and high-retention visual storytelling so clients work with one accountable creative partner from brief to launch.
+                        </p>
+
+                        <!-- Key Venture & Academic Highlights -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                            <div class="p-5 rounded-xl bg-white border border-hairline">
+                                <div class="text-xs font-bold uppercase tracking-wider text-royal">Education</div>
+                                <div class="font-display font-bold text-base text-ink mt-1">BSc Information Technology</div>
+                                <p class="text-xs text-slateMuted mt-1">Central University — Miotso Campus, Accra</p>
+                            </div>
+                            <div class="p-5 rounded-xl bg-white border border-hairline">
+                                <div class="text-xs font-bold uppercase tracking-wider text-royal">Studio</div>
+                                <div class="font-display font-bold text-base text-ink mt-1">TravisUnfiltered</div>
+                                <p class="text-xs text-slateMuted mt-1">Software Engineering, Brand Identity &amp; Entertainment Media</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Structured Credential & Workflow Ledger -->
+                    <div class="reveal lg:col-span-5" style="transition-delay: 100ms;">
+                        <div class="rounded-2xl bg-white border border-hairline p-6 sm:p-8 shadow-2xs space-y-6">
+                            <div class="flex items-center justify-between pb-5 border-b border-hairline">
+                                <div>
+                                    <h3 class="font-display font-bold text-lg text-ink">Client Engagement Standards</h3>
+                                    <p class="text-xs text-slateMuted mt-0.5">Structured execution from brief to handover</p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-md bg-royal-tint text-royal text-xs font-semibold">Accra &amp; Remote</span>
+                            </div>
+
+                            <div class="space-y-5">
+                                <div class="flex items-start gap-3.5">
+                                    <div class="w-7 h-7 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</div>
+                                    <div>
+                                        <div class="font-display font-bold text-sm text-ink">Discovery &amp; Technical Scoping</div>
+                                        <p class="text-xs text-slateMuted mt-1 leading-relaxed">Clear milestones, deliverables, and transparent timelines before production begins.</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-3.5">
+                                    <div class="w-7 h-7 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</div>
+                                    <div>
+                                        <div class="font-display font-bold text-sm text-ink">Iterative Design &amp; Engineering</div>
+                                        <p class="text-xs text-slateMuted mt-1 leading-relaxed">Interactive Figma prototypes, clean typed codebases, or raw-to-graded video drafts.</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-3.5">
+                                    <div class="w-7 h-7 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</div>
+                                    <div>
+                                        <div class="font-display font-bold text-sm text-ink">Deployment &amp; Brand Handover</div>
+                                        <p class="text-xs text-slateMuted mt-1 leading-relaxed">Production app hosting, organized source files, vector kits, and post-launch support.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-5 border-t border-hairline flex items-center justify-between">
+                                <div class="text-xs text-slateMuted">
+                                    <span class="block font-semibold text-ink">Direct Inquiries</span>
+                                    Response within 24 hours
+                                </div>
+                                <a href="#contact" class="px-4 py-2.5 rounded-lg bg-ink hover:bg-royal text-white text-xs font-semibold transition-colors">
+                                    Schedule Brief &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- TRAVISUNFILTERED ENTERTAINMENT & SOCIAL CHANNELS SECTION -->
+        <section id="travis-unfiltered" class="py-20 sm:py-28 bg-white border-b border-hairline">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal rounded-2xl bg-alabaster border border-hairline p-8 sm:p-12">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                        <div class="lg:col-span-7 space-y-5">
+                            <div class="flex flex-wrap items-center gap-4">
+                                <div class="brand-logo-plaque px-4 py-3 rounded-xl inline-flex items-center justify-center shrink-0">
+                                    <img src="assets/travisunfiltered-logo.png"
+                                         alt="TravisUnfiltered — Talk • Media • Unfiltered"
+                                         class="block h-12 sm:h-14 w-auto max-w-none object-contain">
+                                </div>
+                                <div>
+                                    <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-crimson block">Talk &bull; Media &bull; Unfiltered</span>
+                                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight mt-0.5">
+                                        Entertainment &amp; Creative Studio
+                                    </h2>
+                                </div>
+                            </div>
+                            <p class="text-slateMuted text-base leading-relaxed max-w-2xl">
+                                An entertainment blogging and creative production platform covering celebrity culture, music &amp; pop-culture commentary, campus lifestyle, candid street interviews, and commercial visual productions.
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                                <div class="p-4 rounded-xl bg-white border border-hairline">
+                                    <div class="font-display font-bold text-sm text-ink flex items-center gap-2">
+                                        <i class="fa-solid fa-star text-crimson"></i> Entertainment &amp; Pop Culture
+                                    </div>
+                                    <p class="text-xs text-slateMuted mt-1.5 leading-relaxed">Unfiltered celebrity commentary, trending entertainment stories, and cultural takes.</p>
+                                </div>
+                                <div class="p-4 rounded-xl bg-white border border-hairline">
+                                    <div class="font-display font-bold text-sm text-ink flex items-center gap-2">
+                                        <i class="fa-solid fa-film text-royal"></i> Street Interviews &amp; Visual Reels
+                                    </div>
+                                    <p class="text-xs text-slateMuted mt-1.5 leading-relaxed">Campus vox-pops, event coverage, and high-retention short-form storytelling.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Official Channel Directory -->
+                        <div class="lg:col-span-5 space-y-3">
+                            <a href="https://www.tiktok.com/@travisunfiltered2" target="_blank" rel="noopener noreferrer" class="editorial-card flex items-center justify-between p-4 rounded-xl bg-white border border-hairline group">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-10 h-10 rounded-lg bg-obsidian text-white flex items-center justify-center text-lg">
+                                        <i class="fa-brands fa-tiktok"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-display font-bold text-sm text-ink">TikTok — TravisUnfiltered</div>
+                                        <div class="font-mono text-xs text-slateMuted">@travisunfiltered2</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-up-right-from-square card-arrow text-xs text-slateMuted group-hover:text-royal"></i>
+                            </a>
+
+                            <a href="https://t.me/trzonage" target="_blank" rel="noopener noreferrer" class="editorial-card flex items-center justify-between p-4 rounded-xl bg-white border border-hairline group">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-10 h-10 rounded-lg bg-royal-tint text-royal flex items-center justify-center text-lg">
+                                        <i class="fa-brands fa-telegram"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-display font-bold text-sm text-ink">Telegram — TravisUnfiltered Community</div>
+                                        <div class="font-mono text-xs text-slateMuted">@trzonage &bull; @traviskhid</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-up-right-from-square card-arrow text-xs text-slateMuted group-hover:text-royal"></i>
+                            </a>
+
+                            <a href="https://www.snapchat.com/add/traviskhiid" target="_blank" rel="noopener noreferrer" class="editorial-card flex items-center justify-between p-4 rounded-xl bg-white border border-hairline group">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-10 h-10 rounded-lg bg-royal-tint text-royal flex items-center justify-center text-lg">
+                                        <i class="fa-brands fa-snapchat"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-display font-bold text-sm text-ink">Snapchat — Daily Behind-The-Scenes</div>
+                                        <div class="font-mono text-xs text-slateMuted">@traviskhiid</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-up-right-from-square card-arrow text-xs text-slateMuted group-hover:text-royal"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CLIENT BOOKING & CONTACT SECTION -->
+        <section id="contact" class="py-20 sm:py-28 bg-alabaster">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal max-w-3xl mb-12">
+                    <span class="text-xs font-bold uppercase tracking-widest text-royal">Project &amp; Studio Booking</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-ink mt-2 tracking-tight">Start a Project or Book a Session</h2>
+                    <p class="text-slateMuted text-base sm:text-lg mt-3">
+                        Provide your project scope and preferred appointment window below, or reach out directly via email or WhatsApp.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+                    
+                    <!-- Left Column: Contact Details & Studio Punctuality Policy -->
+                    <div class="reveal lg:col-span-5 space-y-6">
+                        <div class="rounded-2xl bg-white border border-hairline p-6 sm:p-8 space-y-6">
+                            <h3 class="font-display text-lg font-bold text-ink">Direct Contact</h3>
+
+                            <div class="space-y-4">
+                                <div class="flex items-start gap-4">
+                                    <div class="w-10 h-10 rounded-lg bg-royal-tint text-royal flex items-center justify-center shrink-0">
+                                        <i class="fa-regular fa-envelope"></i>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-xs font-semibold uppercase tracking-wider text-slateMuted">Email</div>
+                                        <div class="flex items-center gap-2 mt-0.5">
+                                            <a href="mailto:ghlitzfc@gmail.com" class="text-sm sm:text-base font-semibold text-ink hover:text-royal break-all">ghlitzfc@gmail.com</a>
+                                            <button type="button" onclick="copyEmail()" title="Copy Email" class="text-xs px-2 py-1 rounded bg-alabaster hover:bg-slate-200 text-slateMuted hover:text-ink border border-hairline transition-colors">
+                                                Copy
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-4">
+                                    <div class="w-10 h-10 rounded-lg bg-royal-tint text-royal flex items-center justify-center shrink-0">
+                                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs font-semibold uppercase tracking-wider text-slateMuted">Phone / WhatsApp</div>
+                                        <a href="https://wa.me/233591100023" target="_blank" rel="noopener noreferrer" class="text-sm sm:text-base font-semibold text-ink hover:text-royal mt-0.5 inline-block">+233 59 110 0023</a>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-4">
+                                    <div class="w-10 h-10 rounded-lg bg-royal-tint text-royal flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-location-dot"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs font-semibold uppercase tracking-wider text-slateMuted">Location</div>
+                                        <div class="text-sm sm:text-base font-semibold text-ink mt-0.5">Accra, Ghana (Central University — Miotso)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Strict Studio & Appointment Punctuality Policy -->
+                        <div class="rounded-2xl bg-white border border-hairline p-6 sm:p-8">
+                            <div class="flex items-center gap-2.5 text-ink font-display font-bold text-base mb-3">
+                                <i class="fa-regular fa-clock text-royal"></i>
+                                <span>Studio &amp; Appointment Punctuality Policy</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slateMuted leading-relaxed mb-3">
+                                All consultations, portrait shoots, and on-location videography slots are strictly reserved:
+                            </p>
+                            <ul class="space-y-2.5 text-xs text-slateMuted">
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-circle-check text-royal mt-0.5"></i>
+                                    <span><strong class="text-ink">Time Deduction Policy:</strong> Sessions begin at the exact confirmed time. Any late arrival minutes are deducted directly from the booked session duration so subsequent client appointments remain unaffected.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fa-solid fa-circle-check text-royal mt-0.5"></i>
+                                    <span><strong class="text-ink">24-Hour Rescheduling:</strong> Kindly notify via WhatsApp (+233 59 110 0023) at least 24 hours prior to reschedule without forfeiting your slot.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Clean Interactive Booking Form -->
+                    <div class="reveal lg:col-span-7" style="transition-delay: 80ms;">
+                        <form id="booking-form" class="rounded-2xl bg-white border border-hairline p-6 sm:p-8 lg:p-10 shadow-2xs space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label for="client-name" class="block text-xs font-semibold uppercase tracking-wider text-slateMuted mb-2">Full Name or Company *</label>
+                                    <input type="text" id="client-name" required placeholder="e.g. Kwame Boateng / WROKA Ltd" class="w-full px-4 py-3 rounded-xl bg-alabaster border border-hairline text-sm text-ink placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal focus:border-transparent transition-all">
+                                </div>
+                                <div>
+                                    <label for="client-contact" class="block text-xs font-semibold uppercase tracking-wider text-slateMuted mb-2">Email or WhatsApp Number *</label>
+                                    <input type="text" id="client-contact" required placeholder="e.g. +233 24 000 0000 or name@company.com" class="w-full px-4 py-3 rounded-xl bg-alabaster border border-hairline text-sm text-ink placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal focus:border-transparent transition-all">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="service-type" class="block text-xs font-semibold uppercase tracking-wider text-slateMuted mb-2">Service Category *</label>
+                                <select id="service-type" required class="w-full px-4 py-3 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal focus:border-transparent transition-all">
+                                    <option value="Software & Apps">Software &amp; Apps (Swift, Flutter, React Native, Web)</option>
+                                    <option value="Design & Branding">Design &amp; Branding (Logos, Figma UI, Photoshop, Blender 3D)</option>
+                                    <option value="Images & Photography">Images &amp; Photography (Studio Portraits, Brand &amp; Event Shoots)</option>
+                                    <option value="Videos & Reels">Videos &amp; Reels (Commercial Videography, Entertainment Features &amp; CapCut Edits)</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label for="preferred-date" class="block text-xs font-semibold uppercase tracking-wider text-slateMuted mb-2">Preferred Date *</label>
+                                    <input type="date" id="preferred-date" required class="w-full px-4 py-3 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal focus:border-transparent transition-all">
+                                </div>
+                                <div>
+                                    <label for="time-slot" class="block text-xs font-semibold uppercase tracking-wider text-slateMuted mb-2">Preferred Time Slot (GMT) *</label>
+                                    <select id="time-slot" required class="w-full px-4 py-3 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal focus:border-transparent transition-all">
+                                        <option value="09:00 AM – 10:30 AM">09:00 AM – 10:30 AM (Morning Session)</option>
+                                        <option value="11:30 AM – 01:00 PM">11:30 AM – 01:00 PM (Midday Session)</option>
+                                        <option value="02:30 PM – 04:00 PM">02:30 PM – 04:00 PM (Afternoon Session)</option>
+                                        <option value="04:30 PM – 06:00 PM">04:30 PM – 06:00 PM (Late Afternoon Session)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="project-brief" class="block text-xs font-semibold uppercase tracking-wider text-slateMuted mb-2">Project Scope &amp; Objectives *</label>
+                                <textarea id="project-brief" rows="4" required placeholder="Outline your application requirements, brand identity goals, shoot location, or expected timeline..." class="w-full px-4 py-3 rounded-xl bg-alabaster border border-hairline text-sm text-ink placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal focus:border-transparent transition-all resize-none"></textarea>
+                            </div>
+
+                            <label class="flex items-start gap-3 cursor-pointer select-none">
+                                <input type="checkbox" id="policy-agree" required class="mt-0.5 w-4 h-4 rounded text-royal focus:ring-royal border-hairline">
+                                <span class="text-xs text-slateMuted leading-relaxed">
+                                    I acknowledge the <strong class="text-ink">Studio &amp; Appointment Punctuality Policy</strong> (late arrival minutes are deducted from the booked slot; 24-hour notice required to reschedule).
+                                </span>
+                            </label>
+
+                            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                                <button type="submit" class="flex-1 py-3.5 px-6 rounded-xl bg-royal hover:bg-royal-hover text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-xs">
+                                    <i class="fa-regular fa-paper-plane"></i>
+                                    <span>Submit Inquiry</span>
+                                </button>
+                                <button type="button" id="whatsapp-booking-btn" class="py-3.5 px-5 rounded-xl bg-alabaster hover:bg-slate-200/70 text-ink border border-hairline font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-brands fa-whatsapp text-emerald-600 text-base"></i>
+                                    <span>Send via WhatsApp</span>
+                                </button>
+                                <button type="button" id="email-booking-btn" class="py-3.5 px-5 rounded-xl bg-alabaster hover:bg-slate-200/70 text-ink border border-hairline font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-regular fa-envelope text-royal"></i>
+                                    <span>Email Direct</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+    <!-- CLEAN ARCHITECTURAL FOOTER WITH OFFICIAL LOGO PLAQUE -->
+    <footer class="bg-white border-t border-hairline py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-4 select-none">
+                <div id="secret-footer-badge" title="TravisUnfiltered" class="brand-logo-plaque px-4 py-2 rounded-xl inline-flex items-center justify-center cursor-default shrink-0">
+                    <img src="assets/travisunfiltered-logo.png"
+                         alt="TravisUnfiltered Logo"
+                         class="block h-9 sm:h-10 w-auto max-w-none object-contain pointer-events-none">
+                </div>
+                <div>
+                    <div class="font-display font-bold text-sm text-ink">Angelo Nii Adjei Mensah (Traviskhid)</div>
+                    <div class="text-xs text-slateMuted">Software Developer &bull; Brand Designer &bull; Visual Creator &bull; Accra, Ghana</div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slateMuted">
+                <a href="#expertise" class="hover:text-ink transition-colors">Expertise</a>
+                <a href="#work" class="hover:text-ink transition-colors">Works &amp; Gallery</a>
+                <a href="#about" class="hover:text-ink transition-colors">About</a>
+                <a href="#travis-unfiltered" class="hover:text-ink transition-colors">TravisUnfiltered</a>
+                <a href="#contact" class="hover:text-ink transition-colors">Contact</a>
+            </div>
+
+            <div class="text-xs text-slateMuted select-none">
+                &copy; 2026 TravisUnfiltered &bull; Angelo Nii Adjei Mensah.
+            </div>
+        </div>
+    </footer>
+
+    <!-- CASE STUDY & MEDIA LIGHTBOX MODAL -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-ink/55 backdrop-blur-xs opacity-0">
+        <div id="project-modal-panel" class="relative w-full max-w-3xl rounded-2xl bg-white border border-hairline shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <!-- Modal Header -->
+            <div class="px-6 sm:px-8 py-5 bg-alabaster border-b border-hairline flex items-start justify-between gap-4">
+                <div>
+                    <span id="modal-category" class="inline-block px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-royal-tint text-royal"></span>
+                    <h3 id="modal-title" class="font-display text-xl sm:text-2xl font-bold text-ink mt-2"></h3>
+                    <p id="modal-subtitle" class="text-xs sm:text-sm text-slateMuted mt-0.5"></p>
+                </div>
+                <button id="close-modal-btn" aria-label="Close Case Study" class="w-9 h-9 rounded-lg bg-white hover:bg-slate-100 text-ink border border-hairline flex items-center justify-center shrink-0 transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 sm:p-8 overflow-y-auto space-y-6">
+                <!-- Media Stage (Image or Video Player) -->
+                <div id="modal-media-container" class="hidden rounded-xl overflow-hidden border border-hairline bg-slate-950"></div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slateMuted mb-2">Project Overview &amp; Notes</h4>
+                    <p id="modal-description" class="text-ink text-sm sm:text-base leading-relaxed"></p>
+                </div>
+
+                <div id="modal-deliverables-section">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slateMuted mb-3">Deliverables &amp; Architecture</h4>
+                    <ul id="modal-deliverables" class="space-y-2.5 text-sm text-ink"></ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slateMuted mb-2.5">Technologies &amp; Tags</h4>
+                    <div id="modal-stack" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div class="pt-5 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <span class="text-xs text-slateMuted">Interested in commissioning a similar project or shoot?</span>
+                    <a href="#contact" id="modal-book-cta" class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-royal hover:bg-royal-hover text-white text-xs sm:text-sm font-semibold text-center transition-colors">
+                        Request Consultation &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HIDDEN PRIVATE CREATOR UPLOAD PORTAL (UNLOCKED ONLY VIA SECRET GESTURE OR BACKUP KNOCK) -->
+    <div id="creator-portal-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-ink/65 backdrop-blur-sm">
+        <div class="relative w-full max-w-4xl rounded-2xl bg-white border border-hairline shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <!-- Portal Header -->
+            <div class="px-6 sm:px-8 py-5 bg-obsidian text-white flex items-center justify-between gap-4 border-b border-slate-800">
+                <div class="flex items-center gap-4">
+                    <div class="px-3 py-1.5 rounded-xl bg-ink border border-slate-800 inline-flex items-center justify-center shrink-0">
+                        <img src="assets/travisunfiltered-logo.png"
+                             alt="TravisUnfiltered"
+                             class="block h-10 sm:h-11 w-auto max-w-none object-contain">
+                    </div>
+                    <div class="border-l border-slate-700 pl-4">
+                        <h3 class="font-display text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
+                            <span>Private Creator Vault</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-crimson/20 text-red-300 border border-crimson/40">Unlocked</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">Publish new images, videos, apps, or brand works live to your portfolio</p>
+                    </div>
+                </div>
+                <button id="close-portal-btn" aria-label="Lock & Close Portal" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Lock Vault</span>
+                </button>
+            </div>
+
+            <!-- Portal Body -->
+            <div class="p-6 sm:p-8 overflow-y-auto space-y-8">
+                <!-- Secret Access Reminder Banner -->
+                <div class="rounded-xl bg-alabaster border border-hairline p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slateMuted">
+                    <div class="flex items-start gap-2.5">
+                        <i class="fa-solid fa-fingerprint text-royal text-sm mt-0.5"></i>
+                        <div>
+                            <strong class="text-ink">Private Access Gestures:</strong> Press &amp; hold (0.4s) anywhere on the site and draw a <strong class="text-ink">"Z"</strong> or <strong class="text-ink">"V"</strong> stroke, tap the <strong class="text-ink">TU</strong> footer badge 5 times rapidly, or press <kbd class="px-1.5 py-0.5 rounded bg-white border border-hairline text-ink font-mono">Ctrl+Shift+U</kbd>.
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" id="export-portfolio-btn" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-ink border border-hairline font-semibold transition-colors">
+                            Export JSON
+                        </button>
+                        <label class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-ink border border-hairline font-semibold transition-colors cursor-pointer">
+                            Import JSON
+                            <input type="file" id="import-portfolio-input" accept=".json" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Upload / Publish New Work Form -->
+                <form id="upload-work-form" class="space-y-5">
+                    <div class="flex items-center justify-between border-b border-hairline pb-3">
+                        <h4 class="font-display font-bold text-base text-ink">Publish New Work to Live Gallery</h4>
+                        <span class="text-xs text-slateMuted">Saved locally in browser IndexedDB</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="work-title" class="block text-xs font-semibold uppercase tracking-wider text-slateMuted mb-1.5">Work Title *</label>
+                            <input type="text" id="work-title" required placeholder="e.g. Accra Nightlife Reel or Brand Logo" class="w-full px-4 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal">
+                        </div>
+                        <div>
+                            <label for="work-category" class="block text-xs font-semibold uppercase tracking-wider text-slateMuted mb-1.5">Gallery Tab Category *</label>
+                            <select id="work-category" required class="w-full px-4 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal">
+                                <option value="Images & Photography">Images &amp; Photography</option>
+                                <option value="Videos & Reels">Videos &amp; Reels</option>
+                                <option value="Software & Apps">Software &amp; Apps</option>
+                                <option value="Design & Branding">Design &amp; Branding</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="work-media-type" class="block text-xs font-semibold uppercase tracking-wider text-slateMuted mb-1.5">Media Type *</label>
+                            <select id="work-media-type" required class="w-full px-4 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal">
+                                <option value="image">Image (JPG, PNG, WebP)</option>
+                                <option value="video">Video (MP4, MOV, WebM)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="work-subtitle" class="block text-xs font-semibold uppercase tracking-wider text-slateMuted mb-1.5">Client / Context Subtitle *</label>
+                            <input type="text" id="work-subtitle" required placeholder="e.g. Commercial Shoot • Central University" class="w-full px-4 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal">
+                        </div>
+                    </div>
+
+                    <!-- Local File Picker + Direct URL Fallback -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-alabaster border border-hairline">
+                        <div>
+                            <label for="work-file-input" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
+                                <i class="fa-solid fa-cloud-arrow-up text-royal mr-1"></i> Upload Image or Video File
+                            </label>
+                            <input type="file" id="work-file-input" accept="image/*,video/*" class="w-full text-xs text-slateMuted file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border file:border-hairline file:text-xs file:font-semibold file:bg-white file:text-ink hover:file:bg-slate-100 cursor-pointer">
+                            <p id="file-upload-status" class="text-[11px] text-slateMuted mt-1.5">Supports local photos &amp; videos directly from your phone or laptop.</p>
+                        </div>
+                        <div>
+                            <label for="work-media-url" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">
+                                Or Paste Direct Image / Video URL
+                            </label>
+                            <input type="url" id="work-media-url" placeholder="https://example.com/media.mp4 or .jpg" class="w-full px-3.5 py-2 rounded-lg bg-white border border-hairline text-xs text-ink focus:outline-none focus:ring-2 focus:ring-royal">
+                            <p class="text-[11px] text-slateMuted mt-1.5">Optional if you already uploaded a local file on the left.</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="work-description" class="block text-xs font-semibold uppercase tracking-wider text-slateMuted mb-1.5">Description &amp; Story *</label>
+                        <textarea id="work-description" rows="3" required placeholder="Describe the project, shoot direction, editing style, or client objective..." class="w-full px-4 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal resize-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="work-tags" class="block text-xs font-semibold uppercase tracking-wider text-slateMuted mb-1.5">Tools &amp; Tags (Comma-separated)</label>
+                        <input type="text" id="work-tags" placeholder="e.g. CapCut, 4K Mobile Video, TravisUnfiltered, Commercial" class="w-full px-4 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal">
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" id="publish-work-btn" class="px-6 py-3 rounded-xl bg-royal hover:bg-royal-hover text-white font-semibold text-sm transition-all flex items-center gap-2 shadow-xs">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Publish to Live Portfolio</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Manage Published Works Ledger -->
+                <div class="space-y-3 pt-4 border-t border-hairline">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-display font-bold text-base text-ink">Manage Gallery Items (<span id="portal-works-count">0</span>)</h4>
+                        <button type="button" id="reset-defaults-btn" class="text-xs font-semibold text-slateMuted hover:text-red-600 transition-colors">
+                            Restore Default Works
+                        </button>
+                    </div>
+                    <div id="portal-works-list" class="divide-y divide-hairline border border-hairline rounded-xl bg-alabaster overflow-hidden">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLEAN ARCHITECTURAL NOTIFICATION TOAST -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 max-w-sm w-full">
+        <div class="rounded-xl bg-ink text-white border border-slate-800 p-4 shadow-xl flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-white/10 text-white flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-check text-sm"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div id="toast-title" class="font-display font-bold text-sm">Confirmed</div>
+                <p id="toast-message" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. INDEXEDDB STORAGE ENGINE (SUPPORTS LARGE UPLOADED IMAGES & VIDEOS) ---
+        const DB_NAME = 'TravisUnfilteredPortfolioDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'works';
+
+        const defaultProjectsData = [
+            {
+                id: 'convo',
+                title: 'Convo',
+                subtitle: 'Cross-Platform Media & Social Mobile Application',
+                category: 'Software & Apps',
+                mediaType: 'image',
+                mediaUrl: 'assets/convo-logo.jpg',
+                icon: 'fa-solid fa-comments',
+                description: 'Convo is a cross-platform media and social mobile application built with Swift and Flutter. Designed for responsive feed performance, clean visual hierarchy, and reliable multimedia publishing across iOS and Android devices.',
+                deliverables: [
+                    'Native iOS architecture in Swift paired with cross-platform Flutter UI components',
+                    'Real-time social feed, media upload pipeline, and user profile management',
+                    'Minimalist typography-led mobile interface engineered for effortless daily navigation'
+                ],
+                stack: ['Swift', 'Flutter', 'Firebase', 'UI/UX Design'],
+                order: 1
+            },
+            {
+                id: 'redeemers-cuisine',
+                title: 'Redeemer’s Cuisine',
+                subtitle: 'Full-Stack Mobile Food Ordering & Live Delivery Tracking App',
+                category: 'Software & Apps',
+                mediaType: 'image',
+                mediaUrl: 'assets/redeemers-cuisine.jpg',
+                icon: 'fa-solid fa-motorcycle',
+                description: 'A full-stack mobile ordering and dispatch solution built with React Native and TypeScript. Customers customize meals, place orders, and follow real-time rider delivery milestones from kitchen preparation to doorstep arrival.',
+                deliverables: [
+                    'Menu discovery, meal customization, and streamlined mobile checkout workflow',
+                    'Live delivery status tracking and real-time order state synchronization',
+                    'Structured vendor order queue for fast kitchen fulfillment'
+                ],
+                stack: ['React Native', 'TypeScript', 'Firebase Realtime DB', 'Maps API'],
+                order: 2
+            },
+            {
+                id: 'dental-clinic',
+                title: 'Dental Clinic Booking Platform',
+                subtitle: 'Responsive Patient Registration & Appointment Scheduling Web App',
+                category: 'Software & Apps',
+                mediaType: 'image',
+                mediaUrl: 'https://images.pexels.com/photos/3845810/pexels-photo-3845810.jpeg?auto=compress&cs=tinysrgb&w=1200',
+                icon: 'fa-solid fa-calendar-check',
+                description: 'A responsive patient registration and clinical appointment scheduling web application hosted on Firebase. Replaces manual front-desk paper logs with conflict-free time slot reservations and structured digital patient intake.',
+                deliverables: [
+                    'Digital patient registration and pre-visit clinical intake forms',
+                    'Automated time-slot availability calendar preventing double-bookings',
+                    'Cloud-hosted on Firebase with responsive desktop and mobile reception views'
+                ],
+                stack: ['React', 'TypeScript', 'Firebase Hosting', 'Tailwind CSS'],
+                order: 3
+            },
+            {
+                id: 'wroka-properties',
+                title: 'WROKA Properties & Investment Ltd',
+                subtitle: 'Corporate Brand Identity & Flat 2D Vector Logo System',
+                category: 'Design & Branding',
+                mediaType: 'image',
+                mediaUrl: 'https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1200',
+                icon: 'fa-solid fa-building',
+                description: 'A disciplined corporate brand identity and flat 2D geometric vector logo system created for WROKA Properties & Investment Ltd, projecting architectural permanence, institutional trust, and investment clarity.',
+                deliverables: [
+                    'Primary flat 2D vector emblem, monochrome lockups, and minimum-size specifications',
+                    'Corporate stationery, executive presentation covers, and signage mockups',
+                    'Structured color and typography system for print and digital real estate collateral'
+                ],
+                stack: ['Adobe Photoshop 2025', 'Figma', 'Vector Branding', 'Corporate Identity'],
+                order: 4
+            },
+            {
+                id: 'travis-unfiltered-brand',
+                title: 'TravisUnfiltered Brand & 3D Assets',
+                subtitle: 'Editorial Visual Identity & Blender 3D Asset Production',
+                category: 'Images & Photography',
+                mediaType: 'image',
+                mediaUrl: 'https://images.pexels.com/photos/2774556/pexels-photo-2774556.jpeg?auto=compress&cs=tinysrgb&w=1200',
+                icon: 'fa-solid fa-camera-retro',
+                description: 'Editorial photography, studio portraits, and custom Blender 3D visual assets crafted for TravisUnfiltered campaigns, commercial lookbooks, and event coverage across Accra.',
+                deliverables: [
+                    'Natural-light and studio portrait photography sessions in Accra',
+                    'Custom 3D character and product asset modeling, lighting, and rendering in Blender',
+                    'High-resolution visual assets prepared for digital platforms and print'
+                ],
+                stack: ['Studio Photography', 'Blender 3D', 'Adobe Photoshop 2025', 'TravisUnfiltered'],
+                order: 5
+            },
+            {
+                id: 'commercial-entertainment-reels',
+                title: 'TravisUnfiltered Entertainment & Campus Reels',
+                subtitle: 'Commercial Videography, Street Interviews & CapCut Editorial Reels',
+                category: 'Videos & Reels',
+                mediaType: 'video',
+                mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-working-on-a-computer-4769-large.mp4',
+                posterUrl: 'https://images.pexels.com/photos/3182773/pexels-photo-3182773.jpeg?auto=compress&cs=tinysrgb&w=1200',
+                icon: 'fa-solid fa-clapperboard',
+                description: 'High-retention entertainment reels, campus street interviews, and commercial brand videos produced with natural camera-shot realism and crisp editorial pacing in CapCut.',
+                deliverables: [
+                    'Entertainment commentary, celebrity culture segments, and campus vox-pop interviews',
+                    'Commercial brand reels and event highlights paced for high audience retention',
+                    'Clean dialogue mixing, custom captions, and balanced color grading in CapCut'
+                ],
+                stack: ['CapCut Editorial', '4K Mobile Cinema', 'Entertainment Media', 'Color Grading'],
+                order: 6
+            }
+        ];
+
+        let activeProjects = [];
+        let currentFilter = 'all';
+
+        function openPortfolioDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function loadAllWorks() {
+            try {
+                const db = await openPortfolioDB();
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const store = tx.objectStore(STORE_NAME);
+                const items = await new Promise((res, rej) => {
+                    const r = store.getAll();
+                    r.onsuccess = () => res(r.result || []);
+                    r.onerror = () => rej(r.error);
+                });
+
+                if (items.length === 0 && !localStorage.getItem('tu_seeded_v1')) {
+                    await saveWorksBatch(defaultProjectsData);
+                    localStorage.setItem('tu_seeded_v1', 'true');
+                    activeProjects = [...defaultProjectsData];
+                } else {
+                    activeProjects = items.sort((a, b) => (a.order || 99) - (b.order || 99));
+                }
+            } catch (err) {
+                console.warn('IndexedDB fallback to localStorage:', err);
+                const saved = localStorage.getItem('tu_works_fallback');
+                activeProjects = saved ? JSON.parse(saved) : [...defaultProjectsData];
+            }
+            renderProjects(currentFilter);
+            renderPortalWorksList();
+        }
+
+        async function saveSingleWork(work) {
+            try {
+                const db = await openPortfolioDB();
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(work);
+                await new Promise((res, rej) => {
+                    tx.oncomplete = res;
+                    tx.onerror = () => rej(tx.error);
+                });
+            } catch (err) {
+                const existing = activeProjects.filter(w => w.id !== work.id);
+                localStorage.setItem('tu_works_fallback', JSON.stringify([work, ...existing]));
+            }
+        }
+
+        async function saveWorksBatch(works) {
+            try {
+                const db = await openPortfolioDB();
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const store = tx.objectStore(STORE_NAME);
+                works.forEach(w => store.put(w));
+                await new Promise((res, rej) => {
+                    tx.oncomplete = res;
+                    tx.onerror = () => rej(tx.error);
+                });
+            } catch (err) {
+                localStorage.setItem('tu_works_fallback', JSON.stringify(works));
+            }
+        }
+
+        async function deleteSingleWork(id) {
+            try {
+                const db = await openPortfolioDB();
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).delete(id);
+                await new Promise((res, rej) => {
+                    tx.oncomplete = res;
+                    tx.onerror = () => rej(tx.error);
+                });
+            } catch (err) {
+                console.warn(err);
+            }
+            activeProjects = activeProjects.filter(w => w.id !== id);
+            localStorage.setItem('tu_works_fallback', JSON.stringify(activeProjects));
+            renderProjects(currentFilter);
+            renderPortalWorksList();
+        }
+
+        // --- 2. RENDER PROJECTS & ANIMATED FILTER TABS ---
+        const projectsGrid = document.getElementById('projects-grid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const filterIndicator = document.getElementById('filter-indicator');
+
+        function moveFilterIndicator(activeBtn) {
+            if (!filterIndicator || window.innerWidth < 640) return;
+            const barRect = document.getElementById('filter-bar').getBoundingClientRect();
+            const btnRect = activeBtn.getBoundingClientRect();
+            filterIndicator.style.width = `${btnRect.width}px`;
+            filterIndicator.style.transform = `translateX(${btnRect.left - barRect.left - 6}px)`;
+        }
+
+        function getMediaSrc(project) {
+            if (project.mediaBlob instanceof Blob) {
+                if (!project._objectUrl) {
+                    project._objectUrl = URL.createObjectURL(project.mediaBlob);
+                }
+                return project._objectUrl;
+            }
+            return project.mediaUrl || '';
+        }
+
+        function renderProjects(filter = 'all') {
+            currentFilter = filter;
+            projectsGrid.innerHTML = '';
+            const filtered = filter === 'all'
+                ? activeProjects
+                : activeProjects.filter(p => p.category === filter);
+
+            if (filtered.length === 0) {
+                projectsGrid.innerHTML = `
+                    <div class="col-span-full rounded-2xl bg-alabaster border border-hairline p-12 text-center">
+                        <p class="font-display font-bold text-ink text-lg">No works in this category yet.</p>
+                        <p class="text-xs text-slateMuted mt-1">Select another tab above to view published projects and media.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach((project, idx) => {
+                const card = document.createElement('article');
+                card.className = 'editorial-card project-card-enter rounded-2xl bg-white border border-hairline overflow-hidden flex flex-col justify-between cursor-pointer group';
+                card.style.animationDelay = `${idx * 55}ms`;
+                card.onclick = () => openProjectModal(project);
+
+                const src = getMediaSrc(project);
+                let mediaPreviewHTML = '';
+
+                if (src && project.mediaType === 'video') {
+                    mediaPreviewHTML = `
+                        <div class="relative aspect-video w-full bg-slate-950 overflow-hidden border-b border-hairline">
+                            <video src="${src}" poster="${project.posterUrl || ''}" muted loop playsinline preload="metadata"
+                                class="card-media-inner w-full h-full object-cover"
+                                onmouseenter="this.play().catch(()=>{})"
+                                onmouseleave="this.pause()"></video>
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-white/95 text-royal border border-hairline shadow-2xs">
+                                ${project.category}
+                            </span>
+                            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-ink/85 text-white flex items-center gap-1.5">
+                                <i class="fa-solid fa-play text-[10px]"></i> Video Reel
+                            </span>
+                        </div>
+                    `;
+                } else if (src) {
+                    mediaPreviewHTML = `
+                        <div class="relative aspect-video w-full bg-alabaster overflow-hidden border-b border-hairline">
+                            <img src="${src}" alt="${project.title}" loading="lazy"
+                                onerror="this.src='https://placehold.co/800x450/F8FAFC/0F172A?text=TravisUnfiltered'"
+                                class="card-media-inner w-full h-full object-cover">
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-white/95 text-royal border border-hairline shadow-2xs">
+                                ${project.category}
+                            </span>
+                        </div>
+                    `;
+                } else {
+                    mediaPreviewHTML = `
+                        <div class="p-6 bg-alabaster border-b border-hairline flex items-center justify-between">
+                            <span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-white text-royal border border-hairline">
+                                ${project.category}
+                            </span>
+                            <span class="w-8 h-8 rounded-lg bg-white border border-hairline text-ink flex items-center justify-center">
+                                <i class="fa-solid fa-arrow-up-right-from-square card-arrow text-xs"></i>
+                            </span>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        ${mediaPreviewHTML}
+                        <div class="p-6">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <h3 class="font-display text-lg sm:text-xl font-bold text-ink leading-snug group-hover:text-royal transition-colors">${project.title}</h3>
+                                    <p class="text-xs text-slateMuted mt-0.5">${project.subtitle}</p>
+                                </div>
+                                <span class="w-8 h-8 rounded-lg bg-alabaster border border-hairline text-ink flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-arrow-up-right-from-square card-arrow text-xs"></i>
+                                </span>
+                            </div>
+                            <p class="text-slateMuted text-sm leading-relaxed line-clamp-3 mt-3.5">
+                                ${project.description}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="px-6 pb-6 pt-0 flex flex-wrap gap-1.5">
+                        ${(project.stack || []).map(tech => `
+                            <span class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-alabaster text-ink border border-hairline">
+                                ${tech}
+                            </span>
+                        `).join('')}
+                    </div>
+                `;
+                projectsGrid.appendChild(card);
+            });
+        }
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('text-white', 'bg-ink', 'sm:bg-transparent');
+                    b.classList.add('text-slateMuted');
+                });
+                btn.classList.remove('text-slateMuted');
+                btn.classList.add('text-white', 'bg-ink', 'sm:bg-transparent');
+                moveFilterIndicator(btn);
+                renderProjects(btn.dataset.filter);
+            });
+        });
+
+        window.addEventListener('load', () => {
+            const initialBtn = document.querySelector('.filter-btn[data-filter="all"]');
+            if (initialBtn) {
+                initialBtn.classList.add('bg-ink', 'sm:bg-transparent');
+                moveFilterIndicator(initialBtn);
+            }
+        });
+        window.addEventListener('resize', () => {
+            const currentActive = document.querySelector('.filter-btn.text-white');
+            if (currentActive) moveFilterIndicator(currentActive);
+        });
+
+        // --- 3. CASE STUDY & MEDIA LIGHTBOX MODAL ---
+        const projectModal = document.getElementById('project-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const modalBookCta = document.getElementById('modal-book-cta');
+        const modalMediaContainer = document.getElementById('modal-media-container');
+
+        function openProjectModal(project) {
+            document.getElementById('modal-category').textContent = project.category;
+            document.getElementById('modal-title').textContent = project.title;
+            document.getElementById('modal-subtitle').textContent = project.subtitle;
+            document.getElementById('modal-description').textContent = project.description;
+
+            const src = getMediaSrc(project);
+            modalMediaContainer.innerHTML = '';
+            if (src && project.mediaType === 'video') {
+                modalMediaContainer.classList.remove('hidden');
+                modalMediaContainer.innerHTML = `
+                    <video src="${src}" poster="${project.posterUrl || ''}" controls autoplay playsinline class="w-full max-h-[420px] object-contain bg-black"></video>
+                `;
+            } else if (src) {
+                modalMediaContainer.classList.remove('hidden');
+                modalMediaContainer.innerHTML = `
+                    <img src="${src}" alt="${project.title}" class="w-full max-h-[420px] object-contain bg-alabaster mx-auto">
+                `;
+            } else {
+                modalMediaContainer.classList.add('hidden');
+            }
+
+            const deliverablesSection = document.getElementById('modal-deliverables-section');
+            if (project.deliverables && project.deliverables.length > 0) {
+                deliverablesSection.classList.remove('hidden');
+                document.getElementById('modal-deliverables').innerHTML = project.deliverables.map(item => `
+                    <li class="flex items-start gap-2.5">
+                        <i class="fa-solid fa-check text-royal mt-1 text-xs"></i>
+                        <span>${item}</span>
+                    </li>
+                `).join('');
+            } else {
+                deliverablesSection.classList.add('hidden');
+            }
+
+            document.getElementById('modal-stack').innerHTML = (project.stack || []).map(tech => `
+                <span class="px-3 py-1 rounded-md text-xs font-medium bg-alabaster text-ink border border-hairline">
+                    ${tech}
+                </span>
+            `).join('');
+
+            projectModal.classList.remove('hidden');
+            projectModal.classList.add('flex');
+            requestAnimationFrame(() => {
+                projectModal.classList.remove('opacity-0');
+                projectModal.classList.add('modal-open');
+            });
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProjectModal() {
+            const vid = modalMediaContainer.querySelector('video');
+            if (vid) vid.pause();
+            projectModal.classList.remove('modal-open');
+            projectModal.classList.add('opacity-0');
+            setTimeout(() => {
+                projectModal.classList.add('hidden');
+                projectModal.classList.remove('flex');
+                modalMediaContainer.innerHTML = '';
+                document.body.style.overflow = '';
+            }, 280);
+        }
+
+        closeModalBtn.addEventListener('click', closeProjectModal);
+        modalBookCta.addEventListener('click', closeProjectModal);
+        projectModal.addEventListener('click', (e) => {
+            if (e.target === projectModal) closeProjectModal();
+        });
+
+        // --- 4. SECRET GESTURE RECOGNIZER & HIDDEN CREATOR VAULT ---
+        const creatorPortalModal = document.getElementById('creator-portal-modal');
+        const closePortalBtn = document.getElementById('close-portal-btn');
+
+        function openCreatorPortal() {
+            renderPortalWorksList();
+            creatorPortalModal.classList.remove('hidden');
+            creatorPortalModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            showToast('Creator Vault Unlocked', 'Welcome back, Angelo. You can now publish or manage your works.');
+        }
+
+        function closeCreatorPortal() {
+            creatorPortalModal.classList.add('hidden');
+            creatorPortalModal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        closePortalBtn.addEventListener('click', closeCreatorPortal);
+        creatorPortalModal.addEventListener('click', (e) => {
+            if (e.target === creatorPortalModal) closeCreatorPortal();
+        });
+
+        // Backup Secret Trigger 1: Keyboard Shortcut Ctrl+Shift+U
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!projectModal.classList.contains('hidden')) closeProjectModal();
+                if (!creatorPortalModal.classList.contains('hidden')) closeCreatorPortal();
+            }
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'u') {
+                e.preventDefault();
+                openCreatorPortal();
+            }
+        });
+
+        // Backup Secret Trigger 2: 5 Rapid Taps on Footer "TU" Badge
+        let badgeTapCount = 0;
+        let badgeTapTimer = null;
+        const secretFooterBadge = document.getElementById('secret-footer-badge');
+        if (secretFooterBadge) {
+            secretFooterBadge.addEventListener('click', () => {
+                badgeTapCount++;
+                clearTimeout(badgeTapTimer);
+                badgeTapTimer = setTimeout(() => { badgeTapCount = 0; }, 1400);
+                if (badgeTapCount >= 5) {
+                    badgeTapCount = 0;
+                    openCreatorPortal();
+                }
+            });
+        }
+
+        // Primary Secret Trigger: Long-Press (380ms) + Draw a "Z" or "V" Gesture Anywhere on Screen
+        (function initSecretGestureDetector() {
+            const gCanvas = document.getElementById('gesture-canvas');
+            const gCtx = gCanvas.getContext('2d');
+            let holdTimer = null;
+            let isDrawingGesture = false;
+            let points = [];
+
+            function resizeGestureCanvas() {
+                gCanvas.width = window.innerWidth;
+                gCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeGestureCanvas);
+            resizeGestureCanvas();
+
+            function clearStroke() {
+                gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+                points = [];
+            }
+
+            function drawStroke() {
+                gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+                if (points.length < 2) return;
+                gCtx.save();
+                gCtx.strokeStyle = 'rgba(30, 64, 175, 0.45)';
+                gCtx.lineWidth = 3.5;
+                gCtx.lineCap = 'round';
+                gCtx.lineJoin = 'round';
+                gCtx.beginPath();
+                gCtx.moveTo(points[0].x, points[0].y);
+                for (let i = 1; i < points.length; i++) {
+                    gCtx.lineTo(points[i].x, points[i].y);
+                }
+                gCtx.stroke();
+                gCtx.restore();
+            }
+
+            function evaluateGesture(pts) {
+                if (pts.length < 10) return false;
+                let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+                pts.forEach(p => {
+                    if (p.x < minX) minX = p.x;
+                    if (p.x > maxX) maxX = p.x;
+                    if (p.y < minY) minY = p.y;
+                    if (p.y > maxY) maxY = p.y;
+                });
+
+                const width = maxX - minX;
+                const height = maxY - minY;
+                if (width < 65 || height < 65) return false;
+
+                // Simplify path into directional segments to recognize "Z" or "V" strokes
+                const simplified = [pts[0]];
+                const stepDist = Math.max(width, height) * 0.18;
+                for (let i = 1; i < pts.length; i++) {
+                    const last = simplified[simplified.length - 1];
+                    const dist = Math.hypot(pts[i].x - last.x, pts[i].y - last.y);
+                    if (dist >= stepDist) simplified.push(pts[i]);
+                }
+                if (simplified.length < 3) return false;
+
+                // Detect direction turns (Z has >= 2 sharp turns; V has down-right then up-right)
+                let turns = 0;
+                for (let i = 1; i < simplified.length - 1; i++) {
+                    const v1x = simplified[i].x - simplified[i - 1].x;
+                    const v1y = simplified[i].y - simplified[i - 1].y;
+                    const v2x = simplified[i + 1].x - simplified[i].x;
+                    const v2y = simplified[i + 1].y - simplified[i].y;
+                    const dot = v1x * v2x + v1y * v2y;
+                    const mag = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
+                    if (mag > 0 && (dot / mag) < 0.35) {
+                        turns++;
+                    }
+                }
+
+                // Check for "V" shape (starts top-left, dips to bottom-center, ends top-right)
+                const start = pts[0];
+                const end = pts[pts.length - 1];
+                const mid = pts[Math.floor(pts.length / 2)];
+                const isV = (mid.y - start.y > height * 0.55) &&
+                            (mid.y - end.y > height * 0.55) &&
+                            (end.x - start.x > width * 0.55);
+
+                // Check for "Z" shape (top-left -> top-right -> bottom-left -> bottom-right)
+                const isZ = turns >= 2 && (end.y - start.y > height * 0.5);
+
+                return isV || isZ;
+            }
+
+            function startHold(x, y, target) {
+                if (target.closest('input, textarea, select, button, a, video')) return;
+                clearTimeout(holdTimer);
+                points = [{ x, y }];
+                holdTimer = setTimeout(() => {
+                    isDrawingGesture = true;
+                    drawStroke();
+                }, 380);
+            }
+
+            function moveHold(x, y, e) {
+                if (!isDrawingGesture) {
+                    if (points.length === 1) {
+                        const moved = Math.hypot(x - points[0].x, y - points[0].y);
+                        if (moved > 14) clearTimeout(holdTimer);
+                    }
+                    return;
+                }
+                if (e && e.cancelable) e.preventDefault();
+                points.push({ x, y });
+                drawStroke();
+            }
+
+            function endHold() {
+                clearTimeout(holdTimer);
+                if (isDrawingGesture) {
+                    const matched = evaluateGesture(points);
+                    isDrawingGesture = false;
+                    clearStroke();
+                    if (matched) {
+                        openCreatorPortal();
+                    }
+                } else {
+                    points = [];
+                }
+            }
+
+            window.addEventListener('mousedown', (e) => {
+                if (e.button === 0) startHold(e.clientX, e.clientY, e.target);
+            });
+            window.addEventListener('mousemove', (e) => moveHold(e.clientX, e.clientY, e));
+            window.addEventListener('mouseup', endHold);
+
+            window.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    startHold(e.touches[0].clientX, e.touches[0].clientY, e.target);
+                }
+            }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) {
+                    moveHold(e.touches[0].clientX, e.touches[0].clientY, e);
+                }
+            }, { passive: false });
+            window.addEventListener('touchend', endHold);
+        })();
+
+        // --- 5. CREATOR PORTAL UPLOAD, MANAGEMENT & JSON BACKUP ---
+        const uploadWorkForm = document.getElementById('upload-work-form');
+        const workFileInput = document.getElementById('work-file-input');
+        const workMediaTypeSelect = document.getElementById('work-media-type');
+        const fileUploadStatus = document.getElementById('file-upload-status');
+        const portalWorksList = document.getElementById('portal-works-list');
+        const portalWorksCount = document.getElementById('portal-works-count');
+
+        workFileInput.addEventListener('change', () => {
+            const file = workFileInput.files[0];
+            if (!file) {
+                fileUploadStatus.textContent = 'Supports local photos & videos directly from your phone or laptop.';
+                return;
+            }
+            if (file.type.startsWith('video/')) {
+                workMediaTypeSelect.value = 'video';
+                document.getElementById('work-category').value = 'Videos & Reels';
+            } else if (file.type.startsWith('image/')) {
+                workMediaTypeSelect.value = 'image';
+            }
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            fileUploadStatus.textContent = `Ready: ${file.name} (${sizeMB} MB)`;
+        });
+
+        uploadWorkForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('publish-work-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Publishing...</span>';
+
+            try {
+                const title = document.getElementById('work-title').value.trim();
+                const category = document.getElementById('work-category').value;
+                const mediaType = workMediaTypeSelect.value;
+                const subtitle = document.getElementById('work-subtitle').value.trim();
+                const mediaUrl = document.getElementById('work-media-url').value.trim();
+                const description = document.getElementById('work-description').value.trim();
+                const tagsRaw = document.getElementById('work-tags').value.trim();
+                const stack = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : ['TravisUnfiltered'];
+                const file = workFileInput.files[0] || null;
+
+                const newWork = {
+                    id: 'tu-' + Date.now(),
+                    title,
+                    subtitle,
+                    category,
+                    mediaType,
+                    mediaUrl: mediaUrl || '',
+                    mediaBlob: file || null,
+                    description,
+                    stack,
+                    order: 0
+                };
+
+                // Shift order of existing items so newest appears first
+                activeProjects.forEach((p, idx) => { p.order = idx + 1; });
+                activeProjects.unshift(newWork);
+
+                await saveWorksBatch(activeProjects);
+                renderProjects(currentFilter);
+                renderPortalWorksList();
+
+                uploadWorkForm.reset();
+                fileUploadStatus.textContent = 'Supports local photos & videos directly from your phone or laptop.';
+                showToast('Work Published Live', `"${title}" is now visible in your Selected Works & Media Gallery.`);
+            } catch (err) {
+                showToast('Upload Notice', 'Could not save file. Try a smaller file or direct media URL.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-plus"></i> <span>Publish to Live Portfolio</span>';
+            }
+        });
+
+        function renderPortalWorksList() {
+            if (!portalWorksList) return;
+            portalWorksCount.textContent = activeProjects.length;
+            portalWorksList.innerHTML = activeProjects.map(item => `
+                <div class="p-3.5 sm:px-5 bg-white flex items-center justify-between gap-4">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-royal-tint text-royal">${item.category}</span>
+                            <span class="text-[11px] font-medium text-slateMuted uppercase">${item.mediaType || 'image'}</span>
+                        </div>
+                        <div class="font-display font-bold text-sm text-ink truncate mt-1">${item.title}</div>
+                        <div class="text-xs text-slateMuted truncate">${item.subtitle}</div>
+                    </div>
+                    <button type="button" onclick="deleteSingleWork('${item.id}')" title="Remove Work" class="px-3 py-1.5 rounded-lg bg-alabaster hover:bg-red-50 text-slateMuted hover:text-red-600 border border-hairline text-xs font-semibold transition-colors shrink-0">
+                        <i class="fa-regular fa-trash-can mr-1"></i> Delete
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('reset-defaults-btn').addEventListener('click', async () => {
+            activeProjects = [...defaultProjectsData];
+            await saveWorksBatch(activeProjects);
+            renderProjects(currentFilter);
+            renderPortalWorksList();
+            showToast('Defaults Restored', 'Original portfolio works have been restored.');
+        });
+
+        document.getElementById('export-portfolio-btn').addEventListener('click', () => {
+            const exportable = activeProjects.map(({ mediaBlob, _objectUrl, ...rest }) => rest);
+            const blob = new Blob([JSON.stringify(exportable, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'travisunfiltered-portfolio-backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup Exported', 'Portfolio metadata downloaded as JSON.');
+        });
+
+        document.getElementById('import-portfolio-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                if (Array.isArray(parsed)) {
+                    activeProjects = parsed;
+                    await saveWorksBatch(activeProjects);
+                    renderProjects(currentFilter);
+                    renderPortalWorksList();
+                    showToast('Backup Imported', `Loaded ${parsed.length} works into your gallery.`);
+                }
+            } catch (err) {
+                showToast('Import Error', 'Invalid JSON backup file.');
+            }
+        });
+
+        // Initialize stored works on page load
+        loadAllWorks();
+
+        // --- 6. HERO VIDEO CONTROLS & PROCEDURAL ARCHITECTURAL FALLBACK CANVAS ---
+        const heroVideo = document.getElementById('hero-bg-video');
+        const videoToggleBtn = document.getElementById('video-toggle-btn');
+        const videoToggleIcon = document.getElementById('video-toggle-icon');
+        const videoToggleLabel = document.getElementById('video-toggle-label');
+        const videoPeekBtn = document.getElementById('video-peek-btn');
+        const videoPeekLabel = document.getElementById('video-peek-label');
+        const heroScrim = document.getElementById('hero-scrim');
+
+        let isPeekingVideo = false;
+        videoPeekBtn.addEventListener('click', () => {
+            isPeekingVideo = !isPeekingVideo;
+            if (isPeekingVideo) {
+                heroScrim.style.background = 'linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.65) 70%, rgba(255, 255, 255, 0.92) 100%)';
+                videoPeekLabel.textContent = 'Restore Veil';
+            } else {
+                heroScrim.style.background = 'linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.93) 65%, rgba(255, 255, 255, 0.98) 100%)';
+                videoPeekLabel.textContent = 'Clear Backdrop';
+            }
+        });
+
+        videoToggleBtn.addEventListener('click', () => {
+            if (heroVideo.paused) {
+                heroVideo.play().catch(() => {});
+                videoToggleIcon.className = 'fa-solid fa-pause text-royal';
+                videoToggleLabel.textContent = 'Live Studio Reel';
+            } else {
+                heroVideo.pause();
+                videoToggleIcon.className = 'fa-solid fa-play text-royal';
+                videoToggleLabel.textContent = 'Reel Paused';
+            }
+        });
+
+        (function initFallbackCanvas() {
+            const canvas = document.getElementById('hero-fallback-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width, height, offset = 0;
+
+            function resize() {
+                width = canvas.width = canvas.parentElement.offsetWidth;
+                height = canvas.height = canvas.parentElement.offsetHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                ctx.strokeStyle = '#CBD5E1';
+                ctx.lineWidth = 1;
+                const step = 48;
+                offset = (offset + 0.25) % step;
+
+                for (let x = offset; x < width; x += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, height);
+                    ctx.stroke();
+                }
+                for (let y = offset; y < height; y += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(width, y);
+                    ctx.stroke();
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
+        // --- 7. SCROLL PROGRESS BAR & INTERSECTION OBSERVER REVEALS ---
+        const scrollProgress = document.getElementById('scroll-progress');
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = docHeight > 0 ? scrollTop / docHeight : 0;
+            scrollProgress.style.transform = `scaleX(${progress})`;
+        }, { passive: true });
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // --- 8. MOBILE NAVIGATION ---
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuIcon = document.getElementById('mobile-menu-icon');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            const hidden = mobileMenu.classList.toggle('hidden');
+            mobileMenuIcon.className = hidden ? 'fa-solid fa-bars text-base' : 'fa-solid fa-xmark text-base';
+        });
+
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                mobileMenuIcon.className = 'fa-solid fa-bars text-base';
+            });
+        });
+
+        // --- 9. TOAST & CLIPBOARD ---
+        let toastTimer;
+        function showToast(title, message) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+            }, 4800);
+        }
+
+        function copyEmail() {
+            const input = document.createElement('input');
+            input.value = 'ghlitzfc@gmail.com';
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            showToast('Email Copied', 'ghlitzfc@gmail.com copied to your clipboard.');
+        }
+
+        // --- 10. BOOKING FORM, WHATSAPP & EMAIL DISPATCH ---
+        const bookingForm = document.getElementById('booking-form');
+        const dateInput = document.getElementById('preferred-date');
+        dateInput.setAttribute('min', new Date().toISOString().split('T')[0]);
+
+        function getBookingSummary() {
+            return {
+                name: document.getElementById('client-name').value.trim() || 'Prospective Client',
+                contact: document.getElementById('client-contact').value.trim() || 'Not specified',
+                service: document.getElementById('service-type').value,
+                date: document.getElementById('preferred-date').value || 'Flexible Date',
+                slot: document.getElementById('time-slot').value,
+                brief: document.getElementById('project-brief').value.trim() || 'Project consultation inquiry.'
+            };
+        }
+
+        bookingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = getBookingSummary();
+            showToast(
+                'Booking Request Submitted',
+                `Thank you, ${data.name}. Your ${data.service} session for ${data.date} (${data.slot}) has been recorded.`
+            );
+            bookingForm.reset();
+        });
+
+        document.getElementById('whatsapp-booking-btn').addEventListener('click', () => {
+            const d = getBookingSummary();
+            const msg = encodeURIComponent(
+                `Hello Angelo (TravisUnfiltered),\n\nI would like to book a project / consultation:\n• Name/Company: ${d.name}\n• Contact: ${d.contact}\n• Service: ${d.service}\n• Preferred Date: ${d.date}\n• Time Slot: ${d.slot}\n• Brief: ${d.brief}\n\n(Acknowledging the studio punctuality policy.)`
+            );
+            window.open(`https://wa.me/233591100023?text=${msg}`, '_blank', 'noopener,noreferrer');
+        });
+
+        document.getElementById('email-booking-btn').addEventListener('click', () => {
+            const d = getBookingSummary();
+            const subject = encodeURIComponent(`Project Inquiry: ${d.service} — ${d.name}`);
+            const body = encodeURIComponent(
+                `Hello Angelo,\n\nName/Company: ${d.name}\nContact: ${d.contact}\nService: ${d.service}\nPreferred Date: ${d.date}\nTime Slot: ${d.slot}\n\nProject Scope:\n${d.brief}\n\nBest regards,\n${d.name}`
+            );
+            window.location.href = `mailto:ghlitzfc@gmail.com?subject=${subject}&body=${body}`;
+        });
+    </script>
+</body>
+</html>
